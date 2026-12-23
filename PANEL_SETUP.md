@@ -38,7 +38,7 @@ Use the repository root as the service's root directory so the bot runtime and s
 - Runtime: Node.js 20 or newer.
 - Set `PANEL_PASSWORD`, all four bot tokens, and `OWNER_ID` as private environment variables in the hosting provider. Never put real credentials in GitHub.
 - Set `NODE_ENV=production` when the service has HTTPS enabled. The panel session cookie is then marked Secure.
-- Expose the service's assigned HTTP port; the panel reads `PORT` only through `PANEL_PORT`, defaulting to 3000. Set `PANEL_PORT` to the port required by your host.
+- Expose the service's assigned HTTP port; the panel automatically uses the host-provided `PORT`, or `PANEL_PORT` if you explicitly set it.
 
 ## Discord Developer Portal
 
