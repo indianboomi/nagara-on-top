@@ -1,14 +1,10 @@
 {
-  "name": "discord-panel",
-  "version": "1.0.0",
-  "description": "Central Owner Web Panel for 4 Discord Bots",
+  "name": "nagara-on-top-panel",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Secure owner control panel for the Nagara On Top Discord bots",
   "main": "index.js",
-  "scripts": {
-    "start": "node index.js"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5"
-  }
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "dotenv": "^16.4.7", "express": "^4.21.2", "socket.io": "^4.8.1" }
 }
