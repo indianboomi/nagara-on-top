@@ -3,33 +3,9 @@
   "prefix": "N_",
   "envPath": "../.env",
   "bots": {
-    "bot1": {
-      "name": "Bot 1 - Community",
-      "path": "../discord-bots/bot1-community/index.js",
-      "color": "#3b82f6",
-      "features": "Welcome, Invite, Level, Roles",
-      "access": "Admin (Owner Only) + Safe Member"
-    },
-    "bot2": {
-      "name": "Bot 2 - Fun & Games",
-      "path": "../discord-bots/bot2-fun/index.js",
-      "color": "#ec4899",
-      "features": "Money, Music, Fake Nitro, Demon Slayer, Truth & Dare",
-      "access": "Mostly Safe Member"
-    },
-    "bot3": {
-      "name": "Bot 3 - Server & Backup",
-      "path": "../discord-bots/bot3-server/index.js",
-      "color": "#8b5cf6",
-      "features": "Create VC, YouTube, Ticket, Create & Backup (Xenon)",
-      "access": "Admin (Owner Only) + Safe Member"
-    },
-    "bot4": {
-      "name": "Bot 4 - Security & Mod",
-      "path": "../discord-bots/bot4-security/index.js",
-      "color": "#ef4444",
-      "features": "Moderator, Nuke, Security, Serverstats",
-      "access": "Admin (Owner Only) + Safe Member"
-    }
+    "bot1": { "name": "Bot 1 - Community", "path": "../src/index.js", "tokenEnv": "BOT1_TOKEN", "color": "#3b82f6", "features": "Welcome, Invite, Level, Roles", "access": "Admin (Owner Only) + Safe Member" },
+    "bot2": { "name": "Bot 2 - Fun & Games", "path": "../src/index.js", "tokenEnv": "BOT2_TOKEN", "color": "#ec4899", "features": "Money, Music, Fake Nitro, Demon Slayer, Truth & Dare", "access": "Mostly Safe Member" },
+    "bot3": { "name": "Bot 3 - Server & Backup", "path": "../src/index.js", "tokenEnv": "BOT3_TOKEN", "color": "#8b5cf6", "features": "Create VC, YouTube, Ticket, Create & Backup (Xenon)", "access": "Admin (Owner Only) + Safe Member" },
+    "bot4": { "name": "Bot 4 - Security & Mod", "path": "../src/index.js", "tokenEnv": "BOT4_TOKEN", "color": "#ef4444", "features": "Moderator, Nuke, Security, Serverstats", "access": "Admin (Owner Only) + Safe Member" }
   }
 }
