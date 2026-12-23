@@ -4,6 +4,12 @@ const bots = [
   require("../bot1-community"), require("../bot2-fun"),
   require("../bot3-server"), require("../bot4-security")
 ];
+const selectedSlot = process.env.BOT_SLOT;
+const selectedBot = bots.find((bot, index) => "bot" + (index + 1) === selectedSlot);
+if (!selectedBot) {
+  console.error("[CONFIG ERROR] BOT_SLOT must be bot1, bot2, bot3 or bot4.");
+  process.exit(1);
+}
 const intents = [
   GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers,
   GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent,
@@ -19,9 +25,13 @@ function buildHelp(bot) {
   embed.addFields({ name: "Shared", value: "N_help, N_ping, N_botinfo" });
   return embed;
 }
-async function startBot(bot) {
+async function main() {
+  const bot = selectedBot;
   const token = process.env[bot.tokenEnv];
-  if (!token) { console.warn("[SKIP] " + bot.name + ": " + bot.tokenEnv + " is not configured."); return; }
+  if (!token) {
+    console.error("[CONFIG ERROR] " + bot.tokenEnv + " is not configured.");
+    process.exit(1);
+  }
   const client = new Client({ intents, partials: [Partials.Channel, Partials.GuildMember] });
   client.once("ready", () => {
     console.log("[ONLINE] " + bot.name + " as " + client.user.tag);
@@ -47,10 +57,9 @@ async function startBot(bot) {
       await message.reply("The command failed. Check the bot logs and permissions.").catch(() => {});
     }
   });
-  try { await client.login(token); }
-  catch (error) { console.error("[LOGIN ERROR] " + bot.name + ": " + error.message); }
+  await client.login(token);
 }
-(async () => {
-  console.log("Starting Nagara On Top's four-bot system...");
-  await Promise.all(bots.map(startBot));
-})();
+main().catch(error => {
+  console.error("[BOT FATAL]", error);
+  process.exit(1);
+});
