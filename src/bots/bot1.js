@@ -6,7 +6,7 @@ const help = [
   "**Invite tracker**: N_invites, N_inviter, N_inviteinfo, N_invitetop, N_invitesync, N_invitesettings, N_fakeinvites, N_invitebonus",
   "**Rules**: N_rules, N_setrules, N_ruleschannel, N_rulesembed, N_rulesaccept, N_rulesupdate",
   "**Shared**: N_help, N_ping, N_botinfo"
-].join("\\n");
+].join("\n");
 async function handleCommand({ client, message, command }) {
   if (command === "help") { await message.reply({ embeds: [new EmbedBuilder().setTitle("Bot 1 Commands").setDescription(help).setColor(0x5865F2)] }); return true; }
   if (command === "ping") { await message.reply("Pong! " + client.ws.ping + "ms"); return true; }
