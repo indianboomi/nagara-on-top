@@ -18,7 +18,7 @@ async function startBot(bot) {
   if (bot.installMonitoring) bot.installMonitoring(client);
   client.on("messageCreate", async message => {
     if (message.author.bot || !message.guild || !message.content.toLowerCase().startsWith("n_")) return;
-    const parts = message.content.slice(2).trim().split(/\\s+/);
+    const parts = message.content.slice(2).trim().split(/\s+/);
     const command = (parts.shift() || "").toLowerCase();
     try {
       const handled = await bot.handleCommand({ client, message, command, args: parts });
