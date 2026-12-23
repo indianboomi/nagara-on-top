@@ -2,11 +2,12 @@
   "name": "nagara-on-top",
   "version": "1.1.0",
   "private": true,
-  "description": "Four independent Nagara On Top Discord bots",
+  "description": "Four independent Nagara On Top Discord bots and owner panel",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "check": "node --check src/index.js && node --check bot1-community/index.js && node --check bot2-fun/index.js && node --check bot3-server/index.js && node --check bot4-security/index.js"
+    "panel": "node pannel/index.js",
+    "check": "node --check src/index.js && node --check pannel/index.js && node --check bot1-community/index.js && node --check bot2-fun/index.js && node --check bot3-server/index.js && node --check bot4-security/index.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": { "discord.js": "^14.25.1", "dotenv": "^16.4.7" }
