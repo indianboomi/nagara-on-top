@@ -1,4 +1,5 @@
 name: Check Discord bots and owner panel
+# Includes syntax checks for the current panel runtime.
 on:
   push:
     branches: [main]
