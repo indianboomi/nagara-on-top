@@ -6,7 +6,7 @@ const help = [
   "**Protection**: N_antiraid, N_antispam, N_antilink, N_antiinvite, N_antiscam, N_antibot, N_antifake, N_antimention, N_antiwebhook, N_anticaps",
   "**Emergency/admin**: N_lockdown, N_unlockdown, N_whitelist, N_blacklist, N_securityalert, N_raidmode, N_backup, N_restore, N_permissions, N_auditlogs",
   "**Shared**: N_help, N_ping, N_botinfo"
-].join("\\n");
+].join("\n");
 const recent = new Map();
 function installMonitoring(client) {
   client.on("messageCreate", message => {
