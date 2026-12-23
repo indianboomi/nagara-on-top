@@ -6,5 +6,5 @@ module.exports = {
     Level: ["rank", "level", "leaderboard", "levelsettings"],
     Roles: ["role", "roleadd", "roleremove", "autorole"]
   },
-  ownerOnly: ["welcomechannel", "goodbyechannel", "welcomemessage", "autorole", "invitesync", "levelsettings", "roleadd", "roleremove"]
+  ownerOnly: ["welcome", "goodbye", "welcomechannel", "goodbyechannel", "welcomemessage", "autorole", "invitesync", "levelsettings", "roleadd", "roleremove"]
 };
