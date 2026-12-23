@@ -6,5 +6,5 @@ module.exports = {
     Tickets: ["ticket", "ticketpanel", "ticketclose", "ticketopen", "ticketadd", "ticketremove", "ticketclaim", "tickettranscript"],
     "Server tools": ["servercreate", "serverbackup", "serverrestore", "backupinfo"]
   },
-  ownerOnly: ["vcsetup", "ytadd", "ytremove", "ytsetup", "ticketpanel", "servercreate", "serverbackup", "serverrestore"]
+  ownerOnly: ["vcsetup", "vcname", "vclimit", "vcprivacy", "vcdelete", "ytadd", "ytremove", "ytsetup", "ticketpanel", "ticketadd", "ticketremove", "ticketclaim", "tickettranscript", "servercreate", "serverbackup", "serverrestore"]
 };
