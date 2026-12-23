@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Bot Control Panel</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f1f5f9; padding: 1.5rem; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.75rem; }
+    h1 { color: #38bdf8; font-size: 1.9rem; margin-bottom: 0.35rem; }
+    .sub { color: #94a3b8; font-size: 0.9rem; }
+
+    /* Login */
+    .login-box { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 2rem; max-width: 400px; margin: 3rem auto; text-align: center; }
+    .login-box input { width: 100%; padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 8px; border: 1px solid #374151; background: #0b0f19; color: #fff; font-size: 0.95rem; outline: none; }
+    .login-box input:focus { border-color: #38bdf8; }
+    .btn { padding: 0.6rem 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
+    .btn-primary { width: 100%; background: #0284c7; color: #fff; padding: 0.75rem; font-size: 0.95rem; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-green { background: #15803d; color: #dcfce7; }
+    .btn-green:hover { background: #166534; }
+    .btn-red { background: #b91c1c; color: #fee2e2; }
+    .btn-red:hover { background: #991b1b; }
+    .btn-amber { background: #b45309; color: #fef3c7; }
+    .btn-amber:hover { background: #92400e; }
+    .btn-slate { background: #334155; color: #f1f5f9; }
+    .btn-slate:hover { background: #475569; }
+    .err { color: #f87171; font-size: 0.85rem; margin-top: 0.75rem; display: none; }
+
+    /* Dashboard */
+    .hidden { display: none; }
+    .topbar { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .meta-group { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .meta-item span { display: block; font-size: 0.75rem; color: #94a3b8; }
+    .meta-item strong { font-size: 1rem; color: #38bdf8; }
+    .global-actions { display: flex; gap: 0.5rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .bot-title { font-weight: 700; font-size: 1rem; }
+    .badge { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+    .badge-on { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-off { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; }
+    .detail { font-size: 0.82rem; color: #94a3b8; margin-bottom: 0.4rem; line-height: 1.4; }
+    .detail strong { color: #e2e8f0; }
+    .card-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    .card-actions .btn { flex: 1; }
+
+    /* Console Logs */
+    .console-box { background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden; }
+    .console-head { background: #111827; padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; }
+    .console-head h3 { font-size: 0.95rem; color: #e2e8f0; }
+    .console-body { height: 220px; overflow-y: auto; padding: 0.75rem 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.5; }
+    .log-line { margin-bottom: 0.2rem; }
+    .log-time { color: #64748b; margin-right: 0.5rem; }
+    .log-bot { color: #38bdf8; font-weight: 600; margin-right: 0.5rem; }
+    .log-success { color: #4ade80; }
+    .log-error { color: #f87171; }
+    .log-info { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤖 Discord 4-Bot Control Panel</h1>
+      <p class="sub">Central Owner Dashboard for <code>discord-bots</code></p>
+    </header>
+
+    <!-- Login View -->
+    <div id="loginView" class="login-box">
+      <h2>Owner Verification</h2>
+      <p class="sub" style="margin-top: 0.4rem;">Enter your Discord Owner ID from <code>.env</code></p>
+      <input type="text" id="ownerInput" placeholder="Discord Owner ID" />
+      <button class="btn btn-primary" onclick="login()">Access Panel</button>
+      <p id="loginErr" class="err"></p>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashView" class="hidden">
+      <div class="topbar">
+        <div class="meta-group">
+          <div class="meta-item"><span>Prefix</span><strong id="prefixVal">N_</strong></div>
+          <div class="meta-item"><span>Online Bots</span><strong id="onlineCount">0 / 4</strong></div>
+          <div class="meta-item"><span>Security</span><strong style="color: #4ade80;">Owner Locked</strong></div>
+        </div>
+        <div class="global-actions">
+          <button class="btn btn-green" onclick="sendAction('startAll')">Start All</button>
+          <button class="btn btn-red" onclick="sendAction('stopAll')">Stop All</button>
+        </div>
+      </div>
+
+      <div class="grid" id="botGrid"></div>
+
+      <div class="console-box">
+        <div class="console-head">
+          <h3>Live Bot Console</h3>
+          <button class="btn btn-slate" onclick="sendAction('clearLogs')">Clear Logs</button>
+        </div>
+        <div class="console-body" id="consoleBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let ownerId = '';
+
+    document.getElementById('ownerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') login();
+    });
+
+    function login() {
+      const id = document.getElementById('ownerInput').value.trim();
+      const errEl = document.getElementById('loginErr');
+      errEl.style.display = 'none';
+
+      fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: id })
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            ownerId = id;
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('dashView').classList.remove('hidden');
+          } else {
+            errEl.textContent = data.message || 'Invalid Owner ID.';
+            errEl.style.display = 'block';
+          }
+        })
+        .catch(() => {
+          errEl.textContent = 'Could not reach server.';
+          errEl.style.display = 'block';
+        });
+    }
+
+    function sendAction(action, botKey = null) {
+      if (!ownerId) return;
+      socket.emit('botAction', { action, botKey, ownerId });
+    }
+
+    function renderBots(bots) {
+      const grid = document.getElementById('botGrid');
+      grid.innerHTML = '';
+      let onlineTotal = 0;
+
+      for (const [key, bot] of Object.entries(bots)) {
+        if (bot.online) onlineTotal++;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-head">
+              <span class="bot-title" style="color:${bot.color}">${bot.name}</span>
+              <span class="badge ${bot.online ? 'badge-on' : 'badge-off'}">${bot.online ? 'Online' : 'Offline'}</span>
+            </div>
+            <p class="detail"><strong>Commands:</strong> ${bot.features}</p>
+            <p class="detail"><strong>Access:</strong> ${bot.access}</p>
+            ${bot.pid ? `<p class="detail"><strong>PID:</strong> ${bot.pid}</p>` : ''}
+          </div>
+          <div class="card-actions">
+            ${
+              bot.online
+                ? `<button class="btn btn-amber" onclick="sendAction('restart', '${key}')">Restart</button>
+                   <button class="btn btn-red" onclick="sendAction('stop', '${key}')">Stop</button>`
+                : `<button class="btn btn-green" onclick="sendAction('start', '${key}')">Start</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.getElementById('onlineCount').textContent = `${onlineTotal} / ${Object.keys(bots).length}`;
+    }
+
+    function appendLog(entry) {
+      const body = document.getElementById('consoleBody');
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="log-time">[${entry.time}]</span><span class="log-bot">[${entry.bot}]</span><span class="log-${entry.type}">${entry.message.replace(/</g, '&lt;')}</span>`;
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    socket.on('init', (data) => {
+      document.getElementById('prefixVal').textContent = data.prefix;
+      renderBots(data.bots);
+      document.getElementById('consoleBody').innerHTML = '';
+      data.logs.forEach(appendLog);
+    });
+
+    socket.on('stateUpdate', renderBots);
+    socket.on('log', appendLog);
+    socket.on('logsCleared', () => {
+      document.getElementById('consoleBody').innerHTML = '';
+    });
+  </script>
+</body>
+</html>
