@@ -4,7 +4,14 @@
   "private": true,
   "description": "Secure owner control panel for the Nagara On Top Discord bots",
   "main": "index.js",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
   "engines": { "node": ">=20" },
-  "dependencies": { "dotenv": "^16.4.7", "express": "^4.21.2", "socket.io": "^4.8.1" }
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
 }
