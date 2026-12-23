@@ -1,37 +1,56 @@
 require("dotenv").config();
-const { Client, GatewayIntentBits, Partials } = require("discord.js");
-const bots = [require("./bots/bot1"), require("./bots/bot2"), require("./bots/bot3"), require("./bots/bot4")];
+const { Client, GatewayIntentBits, Partials, EmbedBuilder } = require("discord.js");
+const bots = [
+  require("../bot1-community"), require("../bot2-fun"),
+  require("../bot3-server"), require("../bot4-security")
+];
 const intents = [
   GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers,
   GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent,
   GatewayIntentBits.GuildInvites, GatewayIntentBits.GuildVoiceStates
 ];
-
+function buildHelp(bot) {
+  const embed = new EmbedBuilder().setColor(0x5865F2)
+    .setTitle(bot.name + " Bot — Commands")
+    .setDescription("Prefix: N_\nUse N_help to view this list.");
+  for (const [category, commands] of Object.entries(bot.categories)) {
+    embed.addFields({ name: category, value: commands.map(c => "N_" + c).join(", ").slice(0, 1024) || "No commands yet" });
+  }
+  embed.addFields({ name: "Shared", value: "N_help, N_ping, N_botinfo" });
+  return embed;
+}
 async function startBot(bot) {
   const token = process.env[bot.tokenEnv];
-  if (!token) { console.warn("[SKIP] " + bot.name + ": " + bot.tokenEnv + " is not set."); return; }
-  const client = new Client({ intents, partials: [Partials.Channel, Partials.GuildMember, Partials.Message] });
+  if (!token) { console.warn("[SKIP] " + bot.name + ": " + bot.tokenEnv + " is not configured."); return; }
+  const client = new Client({ intents, partials: [Partials.Channel, Partials.GuildMember] });
   client.once("ready", () => {
     console.log("[ONLINE] " + bot.name + " as " + client.user.tag);
     client.user.setActivity("Nagara On Top | N_help");
   });
-  if (bot.installMonitoring) bot.installMonitoring(client);
   client.on("messageCreate", async message => {
-    if (message.author.bot || !message.guild || !message.content.toLowerCase().startsWith("n_")) return;
-    const parts = message.content.slice(2).trim().split(/\s+/);
-    const command = (parts.shift() || "").toLowerCase();
+    if (!message.guild || message.author.bot || !/^n_/i.test(message.content.trim())) return;
+    const [rawCommand] = message.content.trim().slice(2).split(/\s+/);
+    const command = (rawCommand || "").toLowerCase();
     try {
-      const handled = await bot.handleCommand({ client, message, command, args: parts });
-      if (!handled) await message.reply("Unknown command. Use N_help.");
+      if (command === "help") return void await message.reply({ embeds: [buildHelp(bot)] });
+      if (command === "ping") return void await message.reply("Pong! " + client.ws.ping + " ms");
+      if (command === "botinfo") return void await message.reply("Nagara On Top — " + bot.name + " Bot");
+      const known = Object.values(bot.categories).flat().includes(command);
+      if (!known) return void await message.reply("Unknown command. Use N_help.");
+      const ownerId = process.env.OWNER_ID;
+      if (bot.ownerOnly.includes(command) && (!ownerId || message.author.id !== ownerId)) {
+        return void await message.reply("This command is restricted to the bot owner.");
+      }
+      return void await message.reply("N_" + command + " is registered, but its feature handler is not enabled yet.");
     } catch (error) {
       console.error("[" + bot.name + "]", error);
-      await message.reply("Command failed. Check bot logs and permissions.");
+      await message.reply("The command failed. Check the bot logs and permissions.").catch(() => {});
     }
   });
   try { await client.login(token); }
   catch (error) { console.error("[LOGIN ERROR] " + bot.name + ": " + error.message); }
 }
 (async () => {
-  console.log("Starting Nagara On Top...");
-  for (const bot of bots) await startBot(bot);
+  console.log("Starting Nagara On Top's four-bot system...");
+  await Promise.all(bots.map(startBot));
 })();
