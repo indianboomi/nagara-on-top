@@ -1,37 +1,36 @@
-# Nagara On Top
+# Nagara On Top — Four Discord Bots
 
-Four independent Discord bots. All use the N_ message-command prefix.
+Four independent Discord bots. All use the N_ message-command prefix and share N_help, N_ping and N_botinfo.
 
-## Bot layout
-1. Bot 1: Greetings, Invite Tracker and Rules
-2. Bot 2: Music and Moderation
-3. Bot 3: YouTube and Tickets
-4. Bot 4: Security
+## Exact bot layout
 
-## Requirements
-- Node.js 20+
-- Four separate Discord applications/bots and their tokens
-- A host that keeps Node.js running
+| Bot | Folder | Feature groups |
+|---|---|---|
+| Bot 1 | bot1-community/ | Welcome, invite tracking, levels, roles |
+| Bot 2 | bot2-fun/ | Money/economy, music, fake Nitro simulation, games, Demon Slayer games, Truth & Dare |
+| Bot 3 | bot3-server/ | Temporary voice channels, YouTube, tickets, server creation and backup/restore |
+| Bot 4 | bot4-security/ | Moderation, channel nuke tools, security and server statistics |
 
-## Setup
-1. Clone this repository.
+## Run locally
+
+1. Install Node.js 20 or newer.
 2. Run npm install.
 3. Copy .env.example to .env.
-4. Add each token to BOT1_TOKEN, BOT2_TOKEN, BOT3_TOKEN or BOT4_TOKEN.
-5. Enable Message Content Intent and Server Members Intent in the Discord Developer Portal. Bot 1 invite tracking also needs the Guild Invites intent and appropriate server permissions.
-6. Invite each bot with only the permissions it needs.
-7. Run npm start.
+4. Add the four bot tokens and the owner's Discord user ID.
+5. Enable Message Content Intent and Server Members Intent in the Discord Developer Portal. Invite tracking also needs the Guild Invites intent and appropriate permissions.
+6. Invite each bot to your server with only the permissions it needs.
+7. Run npm start. Run npm run check for syntax checks.
 
-Never commit .env, bot tokens or API keys.
+## Owner-only access
 
-## Command help
-Run N_help in each bot. N_ping and N_botinfo are shared.
+Set OWNER_ID to the Discord user ID of the project owner. Commands in each bot's ownerOnly list are blocked for everyone else. Also keep Discord role permissions and bot permissions minimal.
 
-## Important implementation status
-This is an initial runnable scaffold, not a finished production suite.
-- Bot 1: help/ping/info and routing exist. Persistent welcome/goodbye settings, invite attribution/storage and rules configuration remain to be implemented.
-- Bot 2: help/ping/info and N_clear exist. Full moderation handlers/logs and music playback provider remain to be implemented.
-- Bot 3: help/ping/info, basic ticket creation and ticket closing exist. YouTube notifications and advanced ticket workflows remain to be implemented.
-- Bot 4: help/ping/info/status and basic in-memory spam signal logging exist. Configurable security policies, persistent allow/deny lists, alert delivery and lockdown remain to be implemented.
+## Current implementation status
 
-A command appearing in N_help does not mean its protection or integration is active. Finish and test each feature before using it on a live server.
+This is the foundation and command registry, not a completed production bot suite. N_help, N_ping and N_botinfo work. Other listed commands are registered but return a "not enabled yet" response until their real handlers, storage, integrations and tests are implemented.
+
+Fake Nitro is a harmless in-server simulation only. It must never collect credentials, imitate a real Nitro redemption page, or distribute scam links.
+
+Channel nuke/recreate and backup/restore need owner authorization, confirmation prompts, audit logs and allowlists before activation. Music requires a supported audio source/provider and voice connection. YouTube notifications require a feed/API integration and persistent subscriptions. Invite and level tracking require persistent storage.
+
+Never commit .env, tokens, API keys, database passwords or backup archives.
