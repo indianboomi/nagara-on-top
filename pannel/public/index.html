@@ -73,8 +73,8 @@
     <!-- Login View -->
     <div id="loginView" class="login-box">
       <h2>Owner Verification</h2>
-      <p class="sub" style="margin-top: 0.4rem;">Enter your Discord Owner ID from <code>.env</code></p>
-      <input type="text" id="ownerInput" placeholder="Discord Owner ID" />
+      <p class="sub" style="margin-top: 0.4rem;">Sign in with your private panel password</p>
+      <input type="password" id="ownerInput" placeholder="Panel password" autocomplete="current-password" />
       <button class="btn btn-primary" onclick="login()">Access Panel</button>
       <p id="loginErr" class="err"></p>
     </div>
@@ -88,6 +88,7 @@
           <div class="meta-item"><span>Security</span><strong style="color: #4ade80;">Owner Locked</strong></div>
         </div>
         <div class="global-actions">
+          <button class="btn btn-slate" onclick="logout()">Log out</button>
           <button class="btn btn-green" onclick="sendAction('startAll')">Start All</button>
           <button class="btn btn-red" onclick="sendAction('stopAll')">Stop All</button>
         </div>
@@ -106,100 +107,150 @@
   </div>
 
   <script>
-    const socket = io();
-    let ownerId = '';
-
-    document.getElementById('ownerInput').addEventListener('keydown', (e) => {
+    let socket = null;
+    document.getElementById('ownerInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') login();
     });
 
-    function login() {
-      const id = document.getElementById('ownerInput').value.trim();
-      const errEl = document.getElementById('loginErr');
-      errEl.style.display = 'none';
-
-      fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: id })
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success) {
-            ownerId = id;
-            document.getElementById('loginView').classList.add('hidden');
-            document.getElementById('dashView').classList.remove('hidden');
-          } else {
-            errEl.textContent = data.message || 'Invalid Owner ID.';
-            errEl.style.display = 'block';
-          }
-        })
-        .catch(() => {
-          errEl.textContent = 'Could not reach server.';
-          errEl.style.display = 'block';
+    async function login() {
+      const password = document.getElementById('ownerInput').value;
+      const err = document.getElementById('loginErr');
+      err.style.display = 'none';
+      try {
+        const response = await fetch('/api/auth', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
         });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'Sign-in failed.');
+        document.getElementById('ownerInput').value = '';
+        await showDashboard();
+      } catch (error) {
+        err.textContent = error.message || 'Could not reach server.';
+        err.style.display = 'block';
+      }
     }
 
-    function sendAction(action, botKey = null) {
-      if (!ownerId) return;
-      socket.emit('botAction', { action, botKey, ownerId });
+    async function showDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashView').classList.remove('hidden');
+      try {
+        const response = await fetch('/api/state', { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Session expired. Sign in again.');
+        const data = await response.json();
+        document.getElementById('prefixVal').textContent = data.prefix;
+        renderBots(data.bots);
+        document.getElementById('consoleBody').innerHTML = '';
+        data.logs.forEach(appendLog);
+        if (socket) socket.disconnect();
+        socket = io({ withCredentials: true });
+        socket.on('init', initial => {
+          document.getElementById('prefixVal').textContent = initial.prefix;
+          renderBots(initial.bots);
+          document.getElementById('consoleBody').innerHTML = '';
+          initial.logs.forEach(appendLog);
+        });
+        socket.on('stateUpdate', renderBots);
+        socket.on('log', appendLog);
+        socket.on('logsCleared', () => {
+          document.getElementById('consoleBody').innerHTML = '';
+        });
+        socket.on('connect_error', () => {
+          appendLog({ time: new Date().toLocaleTimeString(), bot: 'PANEL', type: 'error', message: 'Live connection lost. Refresh and sign in again.' });
+        });
+      } catch (error) {
+        document.getElementById('dashView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        const err = document.getElementById('loginErr');
+        err.textContent = error.message;
+        err.style.display = 'block';
+      }
+    }
+
+    async function logout() {
+      if (socket) socket.disconnect();
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+      document.getElementById('dashView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function sendAction(action, botKey = null) {
+      try {
+        const response = await fetch('/api/bots/action', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, botKey })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'Action failed.');
+      } catch (error) {
+        appendLog({ time: new Date().toLocaleTimeString(), bot: 'PANEL', type: 'error', message: error.message });
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
     }
 
     function renderBots(bots) {
       const grid = document.getElementById('botGrid');
       grid.innerHTML = '';
       let onlineTotal = 0;
-
       for (const [key, bot] of Object.entries(bots)) {
         if (bot.online) onlineTotal++;
         const card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = `
-          <div>
-            <div class="card-head">
-              <span class="bot-title" style="color:${bot.color}">${bot.name}</span>
-              <span class="badge ${bot.online ? 'badge-on' : 'badge-off'}">${bot.online ? 'Online' : 'Offline'}</span>
-            </div>
-            <p class="detail"><strong>Commands:</strong> ${bot.features}</p>
-            <p class="detail"><strong>Access:</strong> ${bot.access}</p>
-            ${bot.pid ? `<p class="detail"><strong>PID:</strong> ${bot.pid}</p>` : ''}
-          </div>
-          <div class="card-actions">
-            ${
-              bot.online
-                ? `<button class="btn btn-amber" onclick="sendAction('restart', '${key}')">Restart</button>
-                   <button class="btn btn-red" onclick="sendAction('stop', '${key}')">Stop</button>`
-                : `<button class="btn btn-green" onclick="sendAction('start', '${key}')">Start</button>`
-            }
-          </div>
-        `;
+        const color = /^#[0-9a-f]{6}$/i.test(bot.color) ? bot.color : '#38bdf8';
+        card.innerHTML =
+          '<div><div class="card-head"><span class="bot-title" style="color:' + color + '">' + escapeHtml(bot.name) + '</span>' +
+          '<span class="badge ' + (bot.online ? 'badge-on' : 'badge-off') + '">' + (bot.online ? 'Online' : 'Offline') + '</span></div>' +
+          '<p class="detail"><strong>Features:</strong> ' + escapeHtml(bot.features) + '</p>' +
+          '<p class="detail"><strong>Access:</strong> ' + escapeHtml(bot.access) + '</p>' +
+          (bot.pid ? '<p class="detail"><strong>PID:</strong> ' + escapeHtml(bot.pid) + '</p>' : '') + '</div>' +
+          '<div class="card-actions">' +
+          (bot.online
+            ? '<button class="btn btn-amber" onclick="sendAction(\'restart\', \' ' + escapeHtml(key) + '\')">Restart</button>' +
+              '<button class="btn btn-red" onclick="sendAction(\'stop\', \' ' + escapeHtml(key) + '\')">Stop</button>'
+            : '<button class="btn btn-green" onclick="sendAction(\'start\', \' ' + escapeHtml(key) + '\')">Start</button>') +
+          '</div>';
+        card.querySelectorAll('button').forEach(button => {
+          button.addEventListener('click', () => {
+            const action = button.classList.contains('btn-amber') ? 'restart' :
+              button.classList.contains('btn-red') ? 'stop' : 'start';
+            sendAction(action, key);
+          });
+          button.removeAttribute('onclick');
+        });
         grid.appendChild(card);
       }
-
-      document.getElementById('onlineCount').textContent = `${onlineTotal} / ${Object.keys(bots).length}`;
+      document.getElementById('onlineCount').textContent = onlineTotal + ' / ' + Object.keys(bots).length;
     }
 
     function appendLog(entry) {
       const body = document.getElementById('consoleBody');
       const div = document.createElement('div');
       div.className = 'log-line';
-      div.innerHTML = `<span class="log-time">[${entry.time}]</span><span class="log-bot">[${entry.bot}]</span><span class="log-${entry.type}">${entry.message.replace(/</g, '&lt;')}</span>`;
+      const time = document.createElement('span');
+      time.className = 'log-time';
+      time.textContent = '[' + entry.time + '] ';
+      const bot = document.createElement('span');
+      bot.className = 'log-bot';
+      bot.textContent = '[' + entry.bot + '] ';
+      const message = document.createElement('span');
+      message.className = 'log-' + (['info', 'error', 'success'].includes(entry.type) ? entry.type : 'info');
+      message.textContent = entry.message;
+      div.append(time, bot, message);
       body.appendChild(div);
       body.scrollTop = body.scrollHeight;
     }
 
-    socket.on('init', (data) => {
-      document.getElementById('prefixVal').textContent = data.prefix;
-      renderBots(data.bots);
-      document.getElementById('consoleBody').innerHTML = '';
-      data.logs.forEach(appendLog);
-    });
-
-    socket.on('stateUpdate', renderBots);
-    socket.on('log', appendLog);
-    socket.on('logsCleared', () => {
-      document.getElementById('consoleBody').innerHTML = '';
-    });
+    fetch('/api/session', { credentials: 'same-origin' })
+      .then(response => response.json())
+      .then(data => { if (data.authenticated) showDashboard(); })
+      .catch(() => {});
   </script>
 </body>
 </html>
