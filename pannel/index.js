@@ -11,7 +11,7 @@ require('dotenv').config({ path: path.join(__dirname, config.envPath) });
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-const PORT = Number(process.env.PANEL_PORT || config.port || 3000);
+const PORT = Number(process.env.PANEL_PORT || process.env.PORT || config.port || 3000);
 const PANEL_PASSWORD = process.env.PANEL_PASSWORD || '';
 const PREFIX = process.env.PREFIX || config.prefix || 'N_';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
