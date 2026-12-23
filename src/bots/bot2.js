@@ -5,7 +5,7 @@ const help = [
   "**Music**: N_play, N_pause, N_resume, N_skip, N_stop, N_queue, N_nowplaying, N_volume, N_loop, N_shuffle, N_join, N_leave, N_lyrics",
   "**Moderation**: N_ban, N_unban, N_kick, N_mute, N_unmute, N_warn, N_warnings, N_clear, N_lock, N_unlock, N_slowmode, N_modlogs",
   "**Shared**: N_help, N_ping, N_botinfo"
-].join("\\n");
+].join("\n");
 async function handleCommand({ client, message, command, args }) {
   if (command === "help") { await message.reply({ embeds: [new EmbedBuilder().setTitle("Bot 2 Commands").setDescription(help).setColor(0x3498DB)] }); return true; }
   if (command === "ping") { await message.reply("Pong! " + client.ws.ping + "ms"); return true; }
