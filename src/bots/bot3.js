@@ -5,7 +5,7 @@ const help = [
   "**YouTube**: N_ytadd, N_ytremove, N_ytlist, N_ytlatest, N_ytsetup, N_yttest, N_ytpause, N_ytresume",
   "**Tickets**: N_ticketsetup, N_ticketpanel, N_ticket, N_ticketclose, N_ticketopen, N_ticketadd, N_ticketremove, N_ticketclaim, N_tickettranscript, N_ticketdelete, N_ticketlogs",
   "**Shared**: N_help, N_ping, N_botinfo"
-].join("\\n");
+].join("\n");
 async function handleCommand({ client, message, command }) {
   if (command === "help") { await message.reply({ embeds: [new EmbedBuilder().setTitle("Bot 3 Commands").setDescription(help).setColor(0xE74C3C)] }); return true; }
   if (command === "ping") { await message.reply("Pong! " + client.ws.ping + "ms"); return true; }
